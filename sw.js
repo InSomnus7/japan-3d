@@ -2,7 +2,7 @@
 const C='japan-1',V='__v',B=self.registration.scope,own=u=>u.startsWith(B)?u.slice(B.length).split(/[?#]/)[0]:null;
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('japan-')&&k!=C)await caches.delete(k);await self.clients.claim()})()));
-const page=p=>p==''||p.endsWith('.html'),kept=p=>/^(img|map|cm|w)\//.test(p)||/^(icon-|real3d|app\.web)/.test(p),lib=u=>/^https:\/\/(cdn\.jsdelivr\.net\/npm\/three@|cdnjs\.cloudflare\.com\/)/.test(u);
+const page=p=>p==''||p.endsWith('.html'),kept=p=>/^(img|map|cm|w)\//.test(p)||/^(icon-|app\.web)/.test(p),lib=u=>/^https:\/\/(cdn\.jsdelivr\.net\/npm\/three@|cdnjs\.cloudflare\.com\/)/.test(u);
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method!='GET')return;const p=own(q.url);
 if(p!=null&&page(p)&&q.mode=='navigate'){const k=B+(p=='index.html'?'':p);e.respondWith((async()=>{const c=await caches.open(C),old=await c.match(k),net=fetch(k,{cache:'no-cache'}).then(async r=>{if(r.ok)await c.put(k,r.clone());return r});e.waitUntil(net.catch(()=>{}));if(!old)return net;return Promise.race([net.then(r=>r.ok?r:old),new Promise(y=>setTimeout(()=>y(old),5000))]).catch(()=>old)})())}
 else if(p!=null?kept(p):lib(q.url)){const k=p!=null?B+p:q.url;e.respondWith((async()=>{const c=await caches.open(C),o=await c.match(k);if(o)return o;const r=await fetch(q);if(r.ok)c.put(k,r.clone()).catch(()=>{});return r})())}});
